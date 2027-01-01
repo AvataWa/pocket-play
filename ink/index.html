@@ -2,46 +2,185 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="data:,">
 <meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; connect-src &apos;self&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src &apos;self&apos; data: blob:; media-src &apos;self&apos; data: blob:; font-src &apos;self&apos; data:; base-uri &apos;none&apos;; form-action &apos;none&apos;; object-src &apos;none&apos;">
-<title>扫码试玩</title><style>body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;background:#f7f1df;color:#263d37;font:16px/1.6 system-ui}main{padding:1.4em}h1{font-size:1.28em;letter-spacing:.08em;margin:.5em}p{font-size:.915em;color:#615344;margin:.5em}button{font:inherit;background:#273f39;color:#fff;border:none;border-radius:8px;margin-top:14px;padding:8px 20px}i{display:inline-block;width:38px;height:27px;box-shadow:2px 3px 0 #d4be99;border-radius:3px;background:linear-gradient(to right,#335951 48%,#e1d4ba 48% 52%,#335951 52%);transform:rotate(-8deg)}.loading i{animation:go 1s ease-in-out infinite alternate}@keyframes go{to{transform:rotate(5deg) translateY(-4px)}}@media(prefers-reduced-motion:reduce){.loading i{animation:none}}</style>
-</head><body class="loading"><main><i></i><h1>正在翻开手账</h1><p>首次打开需要下载，建议使用 Wi-Fi。</p><button hidden>重新加载</button><noscript>请开启 JavaScript 后重试。</noscript></main>
-<script>(function bootstrap(opener,packet){
-  const title=document.querySelector('h1'),message=document.querySelector('p'),button=document.querySelector('button')
-  const final=(t,m,reload=false)=>{
-    document.body.classList.remove('loading')
-    title.textContent=t;message.textContent=m;button.hidden=!reload
+<title>扫码试玩</title></head><body style="margin:0;background:#e8d7b9">
+<div id="book-load" lang="zh-CN">
+<style>
+#book-load{position:fixed;inset:0;z-index:2147483646;isolation:isolate;overflow:auto;display:grid;place-items:center;box-sizing:border-box;padding:16px;color:#234945;background:#e8d7b9;background-image:radial-gradient(ellipse at 48% 36%,#fff9eb66 5%,#f3e1c100 75%),repeating-linear-gradient(89deg,#62482308 0 .8px,transparent 1px 4px),repeating-linear-gradient(1deg,#74432208 0 1px,transparent 1px 4px);font:16px/1.4 system-ui,-apple-system,sans-serif;text-align:left;touch-action:manipulation;-webkit-text-size-adjust:100%;transition:opacity .18s}
+#book-load [hidden]{display:none!important}
+#book-load .folio{position:relative;width:min(380px,86vw);box-sizing:border-box;padding:26px clamp(22px,6vw,38px) 25px;border:1px solid #e1ceb0;border-radius:4px 8px 5px 4px;box-shadow:0 2px 2px #4e2e1555,1px 11px 23px -6px #542f2052;background-color:#fff8e7;background-image:linear-gradient(#9a815213 .9px,transparent .9px),linear-gradient(90deg,#9a815213 .9px,transparent .9px),linear-gradient(115deg,#fffaf0aa,#eac89525);background-size:17px 17px,17px 17px,100% 100%}
+#book-load .folio:before{content:"";position:absolute;inset:4px 0 -3px -4px;background:#42675c;box-shadow:0 2px 3px #4b32184a;transform:rotate(-3.5deg);border-radius:6px;z-index:-1}
+#book-load .folio:after{content:"";position:absolute;top:-10px;left:calc(50% - 46px);width:92px;height:21px;background:repeating-linear-gradient(45deg,#f7d68855 0 5px,#ffc84b11 5px 10px),#d89e4299;clip-path:polygon(0 0,100% 0,98% 24%,100% 40%,98% 60%,100% 100%,0 100%,2% 64%,0 49%,2% 17%);transform:rotate(-4deg)}
+#book-load svg{display:block;width:100%;height:65px;overflow:visible;margin:0 0 9px}
+#book-load .heading{display:flex;align-items:baseline;justify-content:space-between;gap:7px}
+#book-load h1{font:bold clamp(17px,4.6vw,20px)/1.5 "Songti SC","STSong","SimSun",serif;letter-spacing:1px;margin:0}
+#book-load .amount{color:#b83826;min-width:3.4em;text-align:right;font:bold 21px/1.15 Georgia,serif;font-variant-numeric:tabular-nums}
+#book-load .rail{background:#ebe1c9;border:1px solid #c3b391;border-radius:3px;box-shadow:0 1px 2px #39200620 inset,0 1px 0 white;margin:10px 0;overflow:hidden;padding:2px}
+#book-load .ink{background:repeating-linear-gradient(125deg,transparent 0 5px,#fff2c914 5px 7px),#18665e;height:10px;border-radius:1px;transform:scaleX(0);transform-origin:left;transition:transform .04s linear}
+#book-load p{font:14px/1.45 system-ui,sans-serif;margin:7px 0 0;color:#695339;min-height:1.45em}
+#book-load button{background:#23594f;border:0;color:#fff8e4;border-radius:4px;min-height:44px;font:600 16px system-ui;cursor:pointer;padding:9px 20px;margin-top:14px}
+#book-load.done{opacity:0;pointer-events:none}
+#book-load .size{display:none;font-variant-numeric:tabular-nums}
+@media(orientation:landscape){#book-load .size{display:block}#book-load .turn{display:none}}
+@media(max-height:310px){#book-load .folio{padding-block:15px}#book-load svg{height:42px;margin-bottom:4px}}
+@media(prefers-reduced-motion:reduce){#book-load,#book-load .ink{transition:none}}
+</style>
+<div class="folio">
+<svg viewBox="0 0 290 65" aria-hidden="true">
+ <path d="M5 47C38 61 73 43 104 35S146 10 131 9C113 8 104 42 135 48S174 30 207 31" fill="none" stroke="#a45c42" stroke-width="1.7" stroke-dasharray="4 6" stroke-linecap="round"/>
+ <circle cx="5" cy="47" r="4.5" fill="#fff6dc" stroke="#b83b28" stroke-width="2.5"/>
+ <g transform="rotate(-12 242 31)" stroke-linejoin="round">
+  <path d="M207 16L282 11L226 55L225 35Z" stroke="#b69e78" stroke-width="8" fill="#baa381" transform="translate(1 2)"/>
+  <path d="M207 16L282 11L226 55L225 35Z" stroke="#fffdf1" stroke-width="7" fill="#fffdf1"/>
+  <g stroke="#1a504f" stroke-width="2.1">
+   <path d="M207 16L282 11L226 55L225 35Z" fill="#fff3d8"/>
+   <path d="M225 35L282 11L234 38L226 55Z" fill="#7fb8ac"/>
+   <path d="M234 38L282 11L248 48Z" fill="#ef7654"/>
+  </g>
+  <path d="M215 19L261 15L222 24Z" fill="#dc4938"/>
+ </g>
+</svg>
+<div class="heading"><h1 id="load-heading">正在翻开手账</h1><span class="amount" aria-hidden="true">0%</span></div>
+<div class="rail" role="progressbar" aria-labelledby="load-heading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="ink"></div></div>
+<p role="status">首次打开需要下载，建议连上 Wi-Fi。</p>
+<p class="size" hidden></p>
+<button hidden type="button">重新加载</button>
+<noscript>请开启 JavaScript 后重试。</noscript>
+</div>
+</div>
+
+<script>(function bootstrap(opener,packet,bootBytes,requiredBytes,prints){
+  const cover=document.getElementById('book-load')
+  const find=s=>cover.querySelector(s)
+  const rail=find('.rail'),fill=find('.ink'),amount=find('.amount'),title=find('h1'),message=find('p'),button=find('button')
+  const sizes=new Map(),seen=new Set()
+  const sizeLabel=find('.size'),total=((bootBytes+requiredBytes)/1e6).toFixed(1)
+  let bytes=0,last=0,ended=false,phase=0
+  const retrying=new Set()
+  function line(s){
+    message.classList.remove('turn')
+    message.textContent=s
+    sizeLabel.hidden=true
+  }
+  function arrange(){
+    if(ended||phase!==1||retrying.size)return
+    message.classList.add('turn')
+    message.textContent='把手机横过来，展开手账。'
+    sizeLabel.hidden=false
+  }
+  function paint(n){
+    if(n===last)return
+    last=n
+    rail.setAttribute('aria-valuenow',String(n))
+    fill.style.transform='scaleX('+(n/100)+')'
+    amount.textContent=n+'%'
+  }
+  function update(){
+    if(ended)return
+    const summary='已读取 '+(bytes/1e6).toFixed(1)+' / '+total+' MB'
+    if(sizeLabel.textContent!==summary)sizeLabel.textContent=summary
+    // Download progress and successful image decodes are independent. Reserve the final tick for actual layout.
+    paint(Math.min(99,Math.floor(90*bytes/(bootBytes+requiredBytes)+9*seen.size/prints)))
+    if(phase===1&&bytes>=bootBytes+requiredBytes){
+      phase=2
+      title.textContent='正在贴好相片'
+      line('正在准备第一页。')
+    }
+  }
+  function finish(){
+    if(ended)return
+    ended=true;paint(100)
+    title.textContent='手账已打开'
+    line('')
+    const still=matchMedia('(prefers-reduced-motion: reduce)').matches
+    setTimeout(()=>{
+      cover.classList.add('done')
+      if(still)cover.remove()
+      else setTimeout(()=>cover.remove(),190)
+    },still?0:135)
+  }
+  function fail(t='加载中断',m='请检查网络后再试。',retry=true){
+    if(ended)return
+    ended=true
+    title.textContent=t;line(m)
+    rail.hidden=amount.hidden=true;button.hidden=!retry
     button.onclick=()=>location.reload()
   }
   if(top!==self||!/^#[A-Za-z0-9_-]{43}$/.test(location.hash)){
-    return final('请扫描试玩二维码','也可以用浏览器打开完整的分享链接。')
+    return fail('请扫描试玩二维码','也可以用浏览器打开完整的分享链接。',false)
   }
   if(!self.crypto||!crypto.subtle){
-    return final('当前浏览器无法打开','请用手机系统相机扫码，在 Safari 或 Chrome 中打开。')
+    return fail('当前浏览器无法打开','请用手机系统相机扫码，在 Safari 或 Chrome 中打开。',false)
   }
-  const open=opener(location.hash)
+  // Keep the high-water mark per request, so a retry neither double-counts nor moves backwards.
+  async function read(file,size,attempt){
+    if(attempt&&!ended){retrying.add(file);line('网络有点慢，正在重试…')}
+    const abort=new AbortController()
+    let timer
+    function received(n){
+      clearTimeout(timer)
+      timer=setTimeout(()=>abort.abort(),30000)
+      const prev=sizes.get(file)||0
+      if(n<=prev||ended)return
+      if(n>size)throw Error('length')
+      if(retrying.delete(file)){if(phase===0)line('已恢复下载。');else arrange()}
+      sizes.set(file,n);bytes+=n-prev;update()
+    }
+    try{
+      received(0)
+      const r=await fetch(file,{signal:abort.signal,credentials:'omit',mode:'same-origin',redirect:'error',cache:attempt?'reload':'default'})
+      if(!r.ok)throw Error('http')
+      let data
+      if(!r.body||!r.body.getReader){
+        data=new Uint8Array(await r.arrayBuffer())
+        received(data.length)
+      }else{
+        const reader=r.body.getReader()
+        data=new Uint8Array(size)
+        let cursor=0
+        for(;;){
+          const {value,done}=await reader.read()
+          if(done)break
+          data.set(value,cursor)
+          cursor+=value.length
+          received(cursor)
+        }
+        if(cursor!==size)throw Error('truncated')
+      }
+      if(data.byteLength!==size)throw Error('length')
+      return {arrayBuffer:()=>data.buffer}
+    }finally{clearTimeout(timer)}
+  }
   async function load(){
+    const open=opener(location.hash)
     let html
     for(let i=0;i<3;i++){
       try{
-        const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),38000)
-        try{
-          const res=await fetch(packet,{signal:abort.signal,credentials:'omit',mode:'same-origin',redirect:'error',cache:i?'reload':'default'})
-          if(!res.ok)throw Error('http')
-          html=new TextDecoder('utf-8',{fatal:true}).decode(await open(res,'index.html'))
-          if(!html.startsWith('<!DOCTYPE html>'))throw Error('format')
-          break
-        }finally{clearTimeout(timer)}
+        const r=await read(packet,bootBytes,i)
+        html=new TextDecoder('utf-8',{fatal:true}).decode(await open(r,'index.html'))
+        if(!html.startsWith('<!DOCTYPE html>'))throw Error('format')
+        break
       }catch(e){
-        if(e.name==='OperationError')return final('二维码与当前版本不匹配','请重新扫描最新的试玩二维码。')
-        if(i===2)return final('加载中断','请检查网络后再试。',true)
+        if(e.name==='OperationError')return fail('二维码与当前版本不匹配','请重新扫描最新的试玩二维码。',false)
+        if(i===2)return fail()
         message.textContent='网络有点慢，正在重试…'
         await new Promise(r=>setTimeout(r,650*(1+i)))
       }
     }
+    phase=1
+    title.textContent='正在整理相片'
+    arrange()
+    // The game replaces the document. Carry exactly one cover across the handoff.
+    cover.remove()
     document.open()
+    window.__bookStart={read,finish,fail,image(id){seen.add(id);update()}}
     document.write(html)
     document.close()
+    document.body.prepend(cover)
   }
-  load().catch(()=>final('无法打开试玩','请重新加载，或用系统浏览器扫码打开。',true))
+  load().catch(()=>{
+    if(!cover.isConnected&&document.body)document.body.prepend(cover)
+    fail('无法打开试玩','请重新加载，或用系统浏览器扫码打开。')
+  })
 })(function opener(fragment){
   if(!/^#[A-Za-z0-9_-]{43}$/.test(fragment))throw Error('link')
   const key=crypto.subtle.importKey('raw',Uint8Array.from(atob(fragment.slice(1).replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
@@ -51,4 +190,4 @@
     const params={name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name),tagLength:128}
     return crypto.subtle.decrypt(params,await key,b.subarray(12))
   }
-},"run-086bd7256fc88ebd20f8.bin")</script></body></html>
+},"run-9a91e5697507db0144c8.bin",4036591,35418821,16)</script></body></html>
