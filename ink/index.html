@@ -1,8 +1,8 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="data:,">
-<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; connect-src &apos;self&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src &apos;self&apos; data: blob:; media-src &apos;self&apos; data: blob:; font-src &apos;self&apos; data:; base-uri &apos;none&apos;; form-action &apos;none&apos;; object-src &apos;none&apos;">
-<title>扫码试玩</title></head><body style="margin:0;background:#e8d7b9">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>手账试玩 · 03</title></head><body style="margin:0;background:#e8d7b9">
 <div id="book-load" lang="zh-CN">
 <style>
 #book-load{position:fixed;inset:0;z-index:2147483646;isolation:isolate;overflow:auto;display:grid;place-items:center;box-sizing:border-box;padding:16px;color:#234945;background:#e8d7b9;background-image:radial-gradient(ellipse at 48% 36%,#fff9eb66 5%,#f3e1c100 75%),repeating-linear-gradient(89deg,#62482308 0 .8px,transparent 1px 4px),repeating-linear-gradient(1deg,#74432208 0 1px,transparent 1px 4px);font:16px/1.4 system-ui,-apple-system,sans-serif;text-align:left;touch-action:manipulation;-webkit-text-size-adjust:100%;transition:opacity .18s}
@@ -48,14 +48,42 @@
 </div>
 </div>
 
-<script>(function bootstrap(opener,packet,bootBytes,requiredBytes,prints){
+<script>(function bootstrap(opener,runs,requiredBytes,prints){
+  let gzip=false
+  try{gzip=!!new DecompressionStream('gzip')}catch(_){}
+  const chunks=gzip?runs.gz:runs.plain
+  const bootBytes=chunks.reduce((n,x)=>n+x[1],0)
   const cover=document.getElementById('book-load')
   const find=s=>cover.querySelector(s)
   const rail=find('.rail'),fill=find('.ink'),amount=find('.amount'),title=find('h1'),message=find('p'),button=find('button')
   const sizes=new Map(),seen=new Set()
   const sizeLabel=find('.size'),total=((bootBytes+requiredBytes)/1e6).toFixed(1)
-  let bytes=0,last=0,ended=false,phase=0
+  let bytes=0,last=0,ended=false,phase=0,ok=false,lastActivity=Date.now(),watcher
   const retrying=new Set()
+  function watch(){
+    clearInterval(watcher)
+    lastActivity=Date.now()
+    watcher=setInterval(()=>{
+      if(ended)return clearInterval(watcher)
+      if(document.hidden){lastActivity=Date.now();return}
+      const idle=Date.now()-lastActivity
+      if(idle>65000 || (phase===2&&idle>24000)){
+        fail(phase===2?'首页没有打开':'下载中断','请重新加载，或在系统浏览器中打开。')
+      }else if(idle>12000&&button.hidden){
+        line(phase===2?'图片读取较慢，可以重试。':'网络较慢，仍在尝试下载。')
+        button.hidden=false
+        button.onclick=()=>location.reload()
+      }
+    },1000)
+  }
+  function activity(){
+    lastActivity=Date.now()
+    if(!ended&&!button.hidden){
+      button.hidden=true
+      if(phase===1)arrange()
+      else line(phase===0?'已恢复下载。':'正在准备第一页。')
+    }
+  }
   function line(s){
     message.classList.remove('turn')
     message.textContent=s
@@ -88,7 +116,7 @@
   }
   function finish(){
     if(ended)return
-    ended=true;paint(100)
+    ended=ok=true;clearInterval(watcher);button.hidden=true;paint(100)
     title.textContent='手账已打开'
     line('')
     const still=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -100,7 +128,7 @@
   }
   function fail(t='加载中断',m='请检查网络后再试。',retry=true){
     if(ended)return
-    ended=true
+    ended=true;clearInterval(watcher)
     title.textContent=t;line(m)
     rail.hidden=amount.hidden=true;button.hidden=!retry
     button.onclick=()=>location.reload()
@@ -112,13 +140,15 @@
     return fail('当前浏览器无法打开','请用手机系统相机扫码，在 Safari 或 Chrome 中打开。',false)
   }
   // Keep the high-water mark per request, so a retry neither double-counts nor moves backwards.
-  async function read(file,size,attempt){
+  async function read(file,size,attempt,tracked=true){
     if(attempt&&!ended){retrying.add(file);line('网络有点慢，正在重试…')}
     const abort=new AbortController()
     let timer
     function received(n){
       clearTimeout(timer)
-      timer=setTimeout(()=>abort.abort(),30000)
+      timer=setTimeout(()=>abort.abort(),18000)
+      if(!tracked||ended)return
+      if(n>0)activity()
       const prev=sizes.get(file)||0
       if(n<=prev||ended)return
       if(n>size)throw Error('length')
@@ -150,31 +180,40 @@
       return {arrayBuffer:()=>data.buffer}
     }finally{clearTimeout(timer)}
   }
-  async function load(){
-    const open=opener(location.hash)
-    let html
+  const open=opener(location.hash)
+  async function part([file,size],index){
     for(let i=0;i<3;i++){
       try{
-        const r=await read(packet,bootBytes,i)
-        html=new TextDecoder('utf-8',{fatal:true}).decode(await open(r,'index.html'))
-        if(!html.startsWith('<!DOCTYPE html>'))throw Error('format')
-        break
+        const r=await read(file,size,i)
+        return await open(r,(gzip?'gz':'plain')+'-'+index)
       }catch(e){
-        if(e.name==='OperationError')return fail('二维码与当前版本不匹配','请重新扫描最新的试玩二维码。',false)
-        if(i===2)return fail()
+        if(ended)throw e
+        if(e.name==='OperationError'&&i>0){fail('二维码与当前版本不匹配','请重新扫描最新的试玩二维码。',false);throw e}
+        if(i===2){fail('启动文件下载中断','请重新加载，或在系统浏览器中打开。');throw e}
         message.textContent='网络有点慢，正在重试…'
         await new Promise(r=>setTimeout(r,650*(1+i)))
       }
     }
+  }
+  async function load(){
+    watch()
+    const parts=await Promise.all(chunks.map(part))
+    if(ended)return
+    const b=new Blob(parts)
+    const html=gzip?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text():await b.text()
+    if(!html.startsWith('<!DOCTYPE html>'))throw Error('format')
+    if(ended)return
     phase=1
     title.textContent='正在整理相片'
     arrange()
     // The game replaces the document. Carry exactly one cover across the handoff.
     cover.remove()
     document.open()
-    window.__bookStart={read,finish,fail,image(id){seen.add(id);update()}}
+    watch()
+    window.__bookStart={open,read,finish,fail,stopped:()=>ended&&!ok,image(id){activity();seen.add(id);update()}}
     document.write(html)
     document.close()
+    if(!document.body)throw Error('document')
     document.body.prepend(cover)
   }
   load().catch(()=>{
@@ -190,4 +229,4 @@
     const params={name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name),tagLength:128}
     return crypto.subtle.decrypt(params,await key,b.subarray(12))
   }
-},"run-9a91e5697507db0144c8.bin",4036591,35418821,16)</script></body></html>
+},{"gz":[["boot/18c8d256defc9720b56c.bin",900028],["boot/6839a4dff95f884f1d4b.bin",900028],["boot/7fc75c007c3310abbf45.bin",642406]],"plain":[["boot/6a5a4ef444619869ebd7.bin",900028],["boot/82fb3974ccccea9dcb73.bin",900028],["boot/ae6eb31a629fd3162991.bin",900028],["boot/c3abd6c74ae09ae8017b.bin",900028],["boot/3af0ddbade24a7edaff2.bin",435956]]},6739540,16)</script></body></html>
