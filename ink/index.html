@@ -1,0 +1,54 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src &apos;none&apos;; connect-src &apos;self&apos;; script-src &apos;unsafe-inline&apos;; style-src &apos;unsafe-inline&apos;; img-src &apos;self&apos; data: blob:; media-src &apos;self&apos; data: blob:; font-src &apos;self&apos; data:; base-uri &apos;none&apos;; form-action &apos;none&apos;; object-src &apos;none&apos;">
+<title>扫码试玩</title><style>body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;text-align:center;background:#f7f1df;color:#263d37;font:16px/1.6 system-ui}main{padding:1.4em}h1{font-size:1.28em;letter-spacing:.08em;margin:.5em}p{font-size:.915em;color:#615344;margin:.5em}button{font:inherit;background:#273f39;color:#fff;border:none;border-radius:8px;margin-top:14px;padding:8px 20px}i{display:inline-block;width:38px;height:27px;box-shadow:2px 3px 0 #d4be99;border-radius:3px;background:linear-gradient(to right,#335951 48%,#e1d4ba 48% 52%,#335951 52%);transform:rotate(-8deg)}.loading i{animation:go 1s ease-in-out infinite alternate}@keyframes go{to{transform:rotate(5deg) translateY(-4px)}}@media(prefers-reduced-motion:reduce){.loading i{animation:none}}</style>
+</head><body class="loading"><main><i></i><h1>正在翻开手账</h1><p>首次打开需要下载，建议使用 Wi-Fi。</p><button hidden>重新加载</button><noscript>请开启 JavaScript 后重试。</noscript></main>
+<script>(function bootstrap(opener,packet){
+  const title=document.querySelector('h1'),message=document.querySelector('p'),button=document.querySelector('button')
+  const final=(t,m,reload=false)=>{
+    document.body.classList.remove('loading')
+    title.textContent=t;message.textContent=m;button.hidden=!reload
+    button.onclick=()=>location.reload()
+  }
+  if(top!==self||!/^#[A-Za-z0-9_-]{43}$/.test(location.hash)){
+    return final('请扫描试玩二维码','也可以用浏览器打开完整的分享链接。')
+  }
+  if(!self.crypto||!crypto.subtle){
+    return final('当前浏览器无法打开','请用手机系统相机扫码，在 Safari 或 Chrome 中打开。')
+  }
+  const open=opener(location.hash)
+  async function load(){
+    let html
+    for(let i=0;i<3;i++){
+      try{
+        const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),38000)
+        try{
+          const res=await fetch(packet,{signal:abort.signal,credentials:'omit',mode:'same-origin',redirect:'error',cache:i?'reload':'default'})
+          if(!res.ok)throw Error('http')
+          html=new TextDecoder('utf-8',{fatal:true}).decode(await open(res,'index.html'))
+          if(!html.startsWith('<!DOCTYPE html>'))throw Error('format')
+          break
+        }finally{clearTimeout(timer)}
+      }catch(e){
+        if(e.name==='OperationError')return final('二维码与当前版本不匹配','请重新扫描最新的试玩二维码。')
+        if(i===2)return final('加载中断','请检查网络后再试。',true)
+        message.textContent='网络有点慢，正在重试…'
+        await new Promise(r=>setTimeout(r,650*(1+i)))
+      }
+    }
+    document.open()
+    document.write(html)
+    document.close()
+  }
+  load().catch(()=>final('无法打开试玩','请重新加载，或用系统浏览器扫码打开。',true))
+})(function opener(fragment){
+  if(!/^#[A-Za-z0-9_-]{43}$/.test(fragment))throw Error('link')
+  const key=crypto.subtle.importKey('raw',Uint8Array.from(atob(fragment.slice(1).replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])
+  return async(response,name)=>{
+    const b=new Uint8Array(await response.arrayBuffer())
+    if(b.length<29)throw Error('network')
+    const params={name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name),tagLength:128}
+    return crypto.subtle.decrypt(params,await key,b.subarray(12))
+  }
+},"run-086bd7256fc88ebd20f8.bin")</script></body></html>
