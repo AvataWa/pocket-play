@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex,nofollow,noarchive"><link rel="icon" href="data:,">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<title>手账试玩 · 03</title></head><body style="margin:0;background:#e8d7b9">
+<title>坏了！我的好友变成贴纸了</title><meta property="og:title" content="坏了！我的好友变成贴纸了"><meta name="apple-mobile-web-app-title" content="坏了！我的好友变成贴纸了"><meta name="application-name" content="坏了！我的好友变成贴纸了"></head><body style="margin:0;background:#e8d7b9">
 <div id="book-load" lang="zh-CN">
 <style>
 #book-load{position:fixed;inset:0;z-index:2147483646;isolation:isolate;overflow:auto;display:grid;place-items:center;box-sizing:border-box;padding:16px;color:#234945;background:#e8d7b9;background-image:radial-gradient(ellipse at 48% 36%,#fff9eb66 5%,#f3e1c100 75%),repeating-linear-gradient(89deg,#62482308 0 .8px,transparent 1px 4px),repeating-linear-gradient(1deg,#74432208 0 1px,transparent 1px 4px);font:16px/1.4 system-ui,-apple-system,sans-serif;text-align:left;touch-action:manipulation;-webkit-text-size-adjust:100%;transition:opacity .18s}
@@ -23,9 +23,9 @@
 @media(orientation:landscape){#book-load .size{display:block}#book-load .turn{display:none}}
 @media(max-height:310px){#book-load .folio{padding-block:15px}#book-load svg{height:42px;margin-bottom:4px}}
 @media(prefers-reduced-motion:reduce){#book-load,#book-load .ink{transition:none}}
-</style>
+#book-load .name{margin:1px 0 9px;font:bold clamp(16px,4.9vw,21px)/1.4 "Songti SC",serif;text-align:center;letter-spacing:1px;color:#254e46}#book-load .name b{display:inline-block;transform:rotate(-4deg);margin-right:.38em;background:#b53f2d;color:#fff9df;border:1px solid #fff4d9;outline:1px solid #b53f2d;padding:1px 2px 1px 5px} @media(max-height:350px){#book-load .name{margin:0 auto 3px;font-size:16px}}</style>
 <div class="folio">
-<svg viewBox="0 0 290 65" aria-hidden="true">
+<div class="name"><b>坏了！</b>我的好友变成贴纸了</div><svg viewBox="0 0 290 65" aria-hidden="true">
  <path d="M5 47C38 61 73 43 104 35S146 10 131 9C113 8 104 42 135 48S174 30 207 31" fill="none" stroke="#a45c42" stroke-width="1.7" stroke-dasharray="4 6" stroke-linecap="round"/>
  <circle cx="5" cy="47" r="4.5" fill="#fff6dc" stroke="#b83b28" stroke-width="2.5"/>
  <g transform="rotate(-12 242 31)" stroke-linejoin="round">
@@ -60,6 +60,29 @@
   const sizeLabel=find('.size'),total=((bootBytes+requiredBytes)/1e6).toFixed(1)
   let bytes=0,last=0,ended=false,phase=0,ok=false,lastActivity=Date.now(),watcher
   const retrying=new Set()
+  // This store contains authenticated ciphertext only. Never store the link or the key.
+  const vault=new Promise(resolve=>{
+    try{
+      const req=indexedDB.open('pocket-play-ink-cache',1)
+      req.onupgradeneeded=()=>req.result.createObjectStore('packets')
+      req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db)}
+      req.onerror=req.onblocked=()=>resolve(null)
+    }catch(_){resolve(null)}
+    setTimeout(()=>resolve(null),280)
+  })
+  async function cached(file,data){
+    const db=await vault
+    if(!db)return
+    return new Promise(resolve=>{
+      try{
+        const store=db.transaction('packets',data?'readwrite':'readonly').objectStore('packets')
+        const q=data?store.put(data,file):store.get(file)
+        q.onsuccess=()=>resolve(data?null:q.result)
+        q.onerror=()=>resolve(null)
+        setTimeout(()=>resolve(null),280)
+      }catch(_){resolve(null)}
+    })
+  }
   function watch(){
     clearInterval(watcher)
     lastActivity=Date.now()
@@ -124,7 +147,7 @@
       cover.classList.add('done')
       if(still)cover.remove()
       else setTimeout(()=>cover.remove(),190)
-    },still?0:135)
+    },still?0:45)
   }
   function fail(t='加载中断',m='请检查网络后再试。',retry=true){
     if(ended)return
@@ -140,13 +163,14 @@
     return fail('当前浏览器无法打开','请用手机系统相机扫码，在 Safari 或 Chrome 中打开。',false)
   }
   // Keep the high-water mark per request, so a retry neither double-counts nor moves backwards.
-  async function read(file,size,attempt,tracked=true){
+  async function read(file,size,attempt,tracked=true,tally=null){
     if(attempt&&!ended){retrying.add(file);line('网络有点慢，正在重试…')}
     const abort=new AbortController()
     let timer
     function received(n){
       clearTimeout(timer)
       timer=setTimeout(()=>abort.abort(),18000)
+      if(tally)tally(file,n)
       if(!tracked||ended)return
       if(n>0)activity()
       const prev=sizes.get(file)||0
@@ -157,6 +181,13 @@
     }
     try{
       received(0)
+      if(!attempt){
+        const hit=await cached(file)
+        if(hit instanceof ArrayBuffer&&hit.byteLength===size){
+          received(size)
+          return {arrayBuffer:()=>hit}
+        }
+      }
       const r=await fetch(file,{signal:abort.signal,credentials:'omit',mode:'same-origin',redirect:'error',cache:attempt?'reload':'default'})
       if(!r.ok)throw Error('http')
       let data
@@ -177,15 +208,20 @@
         if(cursor!==size)throw Error('truncated')
       }
       if(data.byteLength!==size)throw Error('length')
-      return {arrayBuffer:()=>data.buffer}
+      return {arrayBuffer:()=>data.buffer,verified:()=>cached(file,data.buffer)}
     }finally{clearTimeout(timer)}
   }
-  const open=opener(location.hash)
+  const decrypt=opener(location.hash)
+  async function open(data,label){
+    const clear=await decrypt(data,label)
+    if(data.verified)data.verified()
+    return clear
+  }
   async function part([file,size],index){
     for(let i=0;i<3;i++){
       try{
         const r=await read(file,size,i)
-        return await open(r,(gzip?'gz':'plain')+'-'+index)
+        return await open(r,index<0?file:(gzip?'gz':'plain')+'-'+index)
       }catch(e){
         if(ended)throw e
         if(e.name==='OperationError'&&i>0){fail('二维码与当前版本不匹配','请重新扫描最新的试玩二维码。',false);throw e}
@@ -197,7 +233,7 @@
   }
   async function load(){
     watch()
-    const parts=await Promise.all(chunks.map(part))
+    const [parts,front]=await Promise.all([Promise.all(chunks.map(part)),part(runs.front,-1)])
     if(ended)return
     const b=new Blob(parts)
     const html=gzip?await new Response(b.stream().pipeThrough(new DecompressionStream('gzip'))).text():await b.text()
@@ -210,7 +246,7 @@
     cover.remove()
     document.open()
     watch()
-    window.__bookStart={open,read,finish,fail,stopped:()=>ended&&!ok,image(id){activity();seen.add(id);update()}}
+    window.__bookStart={open,read,finish,fail,front,stopped:()=>ended&&!ok,image(id){activity();seen.add(id);update()}}
     document.write(html)
     document.close()
     if(!document.body)throw Error('document')
@@ -229,4 +265,4 @@
     const params={name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name),tagLength:128}
     return crypto.subtle.decrypt(params,await key,b.subarray(12))
   }
-},{"gz":[["boot/18c8d256defc9720b56c.bin",900028],["boot/6839a4dff95f884f1d4b.bin",900028],["boot/7fc75c007c3310abbf45.bin",642406]],"plain":[["boot/6a5a4ef444619869ebd7.bin",900028],["boot/82fb3974ccccea9dcb73.bin",900028],["boot/ae6eb31a629fd3162991.bin",900028],["boot/c3abd6c74ae09ae8017b.bin",900028],["boot/3af0ddbade24a7edaff2.bin",435956]]},6739540,16)</script></body></html>
+},{"gz":[["boot/0aaea532592ee644389f.bin",647687]],"plain":[["boot/94c912638567e3a654c2.bin",900028],["boot/757c5736f2c20de881db.bin",779940]],"front":["media/6796e5d8f6888c5fb7b9.bin",814836]},814836,3)</script></body></html>
