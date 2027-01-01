@@ -163,9 +163,12 @@
     return fail('当前浏览器无法打开','请用手机系统相机扫码，在 Safari 或 Chrome 中打开。',false)
   }
   // Keep the high-water mark per request, so a retry neither double-counts nor moves backwards.
-  async function read(file,size,attempt,tracked=true,tally=null){
+  async function read(file,size,attempt,tracked=true,tally=null,signal=null){
     if(attempt&&!ended){retrying.add(file);line('网络有点慢，正在重试…')}
     const abort=new AbortController()
+    const cancel=()=>abort.abort()
+    if(signal?.aborted)throw Error('cancelled')
+    signal?.addEventListener('abort',cancel,{once:true})
     let timer
     function received(n){
       clearTimeout(timer)
@@ -209,7 +212,7 @@
       }
       if(data.byteLength!==size)throw Error('length')
       return {arrayBuffer:()=>data.buffer,verified:()=>cached(file,data.buffer)}
-    }finally{clearTimeout(timer)}
+    }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
   }
   const decrypt=opener(location.hash)
   async function open(data,label){
@@ -265,4 +268,4 @@
     const params={name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name),tagLength:128}
     return crypto.subtle.decrypt(params,await key,b.subarray(12))
   }
-},{"gz":[["boot/0aaea532592ee644389f.bin",647687]],"plain":[["boot/94c912638567e3a654c2.bin",900028],["boot/757c5736f2c20de881db.bin",779940]],"front":["media/6796e5d8f6888c5fb7b9.bin",814836]},814836,3)</script></body></html>
+},{"gz":[["boot/185563471249998497b0.bin",681109]],"plain":[["boot/195055c6c4dabd1342a9.bin",900028],["boot/f56b07c96b3e564cf1e0.bin",860500]],"front":["media/db27b7e9b7dab8ff1e98.bin",859762]},859762,3)</script></body></html>
